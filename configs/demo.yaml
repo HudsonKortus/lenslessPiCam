@@ -9,22 +9,22 @@ save: True
 plot: False
 
 rpi:
-  username: null
-  hostname: null
+  username: lensless
+  hostname: 192.1682.22
   python: ~/LenslessPiCam/lensless_env/bin/python
   
 display:
   # default to this screen: https://www.dell.com/en-us/work/shop/dell-ultrasharp-usb-c-hub-monitor-u2421e/apd/210-axmg/monitors-monitor-accessories#techspecs_section
-  screen_res: [1920, 1200]   # width, height
-  image_res: [900, 1200]
-  pad: 0
+  screen_res: [1920, 1080]   # width, height
+  image_res: [900, 1080]
+  pad: 20
   hshift: 0
-  vshift: -30
-  brightness: 100
-  rot90: 3
+  vshift: 0
+  brightness: 70
+  rot90: 1
 
   # display point source on screen (provide number of pixels)
-  psf: null
+  psf: True
   # all black screen
   black: False
   # all white screen
@@ -42,11 +42,11 @@ capture:
   # nbits_out: 12
   nbits_out: 8    # light data transer, doesn't seem to worsen performance
   nbits: 12
-  legacy: True
+  legacy: False
   gray: False     # only for legacy=True, if bayer=True, remote script returns grayscale data
   # rgb: False   # only for legacy=True, if bayer=True, remote script return RGB data
   raw_data_fn: raw_data
-  bayer: True
+  bayer: False
   source: white
 
   # remote script return Bayer data, full res
@@ -65,40 +65,40 @@ camera:
   red_gain: 1.9
   blue_gain: 1.2
   # -- path to PSF,
-  # psf: data/psf/tape_rgb_31032023.png  
+  psf: data/psf/tape_rgb_31032023.png  
   # -- DigiCam configuration
-  psf: 
-    seed: 0
-    device: adafruit
-    mask_shape: [54, 26]
-    mask_center: [57, 77]
-    flipud: True
-  background: null
+  # psf: 
+  #   seed: 0
+  #   device: adafruit
+  #   mask_shape: [54, 26]
+  #   mask_center: [57, 77]
+  #   flipud: True
+  # background: null
 
 
 recon:
   gamma: null
-  downsample: 4
+  downsample: 2
   dtype: float32
   use_torch: True
   torch_device: cuda:0
   
-  algo: admm
+  algo: unet
 
   # -- fista
   fista:
-    n_iter: 300
+    n_iter: 1500
     disp_iter: null
     tk: 1
 
   # -- admm
   admm:
-    n_iter: 10
+    n_iter: 2500
     disp_iter: null
     mu1: 1e-6
     mu2: 1e-5
     mu3: 4e-5
-    tau: 0.0001
+    tau: 0.0002
 
   # -- unrolled admm
   unrolled_admm:

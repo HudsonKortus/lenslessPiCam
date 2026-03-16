@@ -496,6 +496,7 @@ def load_data(
         use_3d=use_3d,
         bgr_input=bgr_input,
     )
+    print(f'loaded psf, its max is {res.max()}')
     if bg_pix is not None:
         psf, bg = res
     else:

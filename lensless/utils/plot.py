@@ -36,7 +36,7 @@ def plot_image(img, ax=None, gamma=None, normalize=True):
     ax : :py:class:`~matplotlib.axes.Axes`
         Axes on which image is plot.
     """
-
+    print(f'plotting image {img.max()}')
     # if we have only 1 depth, remove the axis
     if img.shape[0] == 1:
         img = img[0]

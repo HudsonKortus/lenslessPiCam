@@ -545,6 +545,7 @@ class ReconstructionAlgorithm(abc.ABC):
             returning if `plot` or `save` is True.
 
         """
+        print('how does this not run222222?')
         assert self._data is not None, "Must set data with `set_data()`"
         assert (
             self._data.shape[0] == 1
@@ -580,6 +581,8 @@ class ReconstructionAlgorithm(abc.ABC):
             if (plot or save) and (i + 1) % disp_iter == 0:
                 self._progress()
                 img = self._form_image()
+                print(f' plotting image 2 {img.max()}, gamma {gamma}, ax {ax}')
+
                 ax = plot_image(self._get_numpy_data(img[0]), ax=ax, gamma=gamma)
                 if hasattr(ax, "__len__"):
                     ax[0, 0].set_title("Reconstruction after iteration {}".format(i + 1))
@@ -590,10 +593,12 @@ class ReconstructionAlgorithm(abc.ABC):
                 if plot:
                     plt.draw()
                     plt.pause(plot_pause)
-
+        print(f'what is gamma? {gamma}')
         final_im = self._form_image()[0]
         if plot:
+            print('how does this not run?')
             ax = plot_image(self._get_numpy_data(final_im), ax=ax, gamma=gamma)
+            print(f' plotting image {self._get_numpy_data(final_im).max()}, gamma {gamma}, ax {ax}')
             if hasattr(ax, "__len__"):
                 ax[0, 0].set_title("Final reconstruction after {} iterations".format(n_iter))
             else:

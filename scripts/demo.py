@@ -14,8 +14,8 @@ from lensless import FISTA, ADMM
 from lensless.hardware.utils import check_username_hostname, display
 from lensless.utils.io import load_image, load_psf
 import omegaconf
-from lensless.hardware.slm import set_programmable_mask, adafruit_sub2full
-from lensless.hardware.trainable_mask import AdafruitLCD
+# from lensless.hardware.slm import set_programmable_mask, adafruit_sub2full
+# from lensless.hardware.trainable_mask import AdafruitLCD
 from torch import from_numpy
 
 

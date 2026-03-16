@@ -410,7 +410,7 @@ def apply_admm(psf_fp, data_fp, n_iter, verbose=False, **kwargs):
 
     # perform reconstruction
     start_time = time.time()
-    res = recon.apply(plot=False)
+    res = recon.apply(plot=False, )
     proc_time = time.time() - start_time
 
     if verbose:

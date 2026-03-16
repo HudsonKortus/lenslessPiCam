@@ -4,9 +4,9 @@ hydra:
 
 input:
   # File path for recorded PSF
-  psf: data/psf/tape_rgb.png
+  psf: data/video_screenshot_04.03.2026.png
   # File path for raw data  
-  data: data/raw_data/thumbs_up_rgb.png
+  data: 0x0_2026-03-04_14_46_36.jpg
   dtype: float32
   original: null   # ground truth image
   background: null   # background image
@@ -17,7 +17,7 @@ torch_device: 'cpu'
 preprocess:
   normalize: True
   # Downsampling factor along X and Y
-  downsample: 4
+  downsample: 1
   # Image shape (height, width) for reconstruction.
   shape: null
   # Whether to flip image.

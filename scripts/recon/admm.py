@@ -16,9 +16,10 @@ import numpy as np
 from lensless.utils.io import load_data, load_image
 from lensless import ADMM
 from lensless.utils.plot import plot_image
+from pathlib import Path
+import cv2
 
-
-@hydra.main(version_base=None, config_path="../../configs/recon", config_name="defaults")
+@hydra.main(version_base=None, config_path="../../data/20260304_experament_3/", config_name="params")
 def admm(config):
     if config.torch:
         try:
@@ -50,6 +51,8 @@ def admm(config):
         bg_pix=config.preprocess.bg_pix,
         normalize=config.preprocess.normalize,
     )
+    print(f' PSF data properties: shape {psf.shape}, min {psf.min()}, max {psf.max()}, ')
+    print(f' blended data properties: shape {data.shape}, min {data.min()}, max {data.max()}, ')
 
     disp = config["display"]["disp"]
     if disp < 0:
@@ -57,7 +60,8 @@ def admm(config):
 
     save = config["save"]
     if save:
-        save = os.getcwd()
+        path = Path(to_absolute_path(config.input.psf))
+        save = path.parent 
 
     if save:
         if config.torch:
@@ -102,6 +106,7 @@ def admm(config):
     print(f"Setup time : {time.time() - start_time} s")
 
     start_time = time.time()
+    print('this must run')
     if config.torch:
         with torch.no_grad():
             if config.admm.unrolled:
@@ -112,7 +117,9 @@ def admm(config):
                     plot=config["display"]["plot"],
                     output_intermediate=True,
                 )
+
             else:
+                print('and Im using torch')
                 res = recon.apply(
                     disp_iter=disp,
                     save=save,
@@ -130,6 +137,10 @@ def admm(config):
 
     if config.torch:
         img = res[0].cpu().numpy()
+        print(f'detaching from cuda {img.min()} {img.max()}')
+
+        # cv2.imwrite(plib.Path(save) / "imSoCOnfused.png", img )
+    
     else:
         img = res[0]
 
@@ -154,6 +165,7 @@ def admm(config):
         np.save(plib.Path(save) / "final_reconstruction.npy", img)
 
         if config.input.original is not None:
+            print('dpes thios run')
             original = load_image(
                 to_absolute_path(config.input.original),
                 flip=config["preprocess"]["flip"],
@@ -189,6 +201,7 @@ def admm(config):
 
         # If the recon algorithm is unrolled and has a preprocessing step, plot result without preprocessing
         if config.admm.unrolled and recon.pre_process is not None:
+            print(f'this gota run')
             recon.set_data(data)
             recon.pre_process = None
             with torch.no_grad():
@@ -207,7 +220,7 @@ def admm(config):
             pre_post_process_image = res[2].cpu().numpy()
             ax = plot_image(pre_post_process_image, gamma=config["display"]["gamma"])
             plt.savefig(plib.Path(save) / "pre_post_process_no_preprocessing.png")
-
+        print(f"about to save image {img.max()}")
         print(f"Files saved to : {save}")
 
 
