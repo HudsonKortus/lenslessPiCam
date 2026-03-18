@@ -8,11 +8,13 @@ from lensless.utils.plot import plot_image
 import os
 from pathlib import Path
 from datetime import datetime
+import time
 
 #1) set this to be the path to your PSF, results will automatically save in that directory
 PSF_PATH = "/home/hudson/Documents/MQP/LenslessPiCam/data/20260305_experament_smaller_diffuser/psf.jpg"  # Update this path
-SAVE_EVERY_N = 10  # Save every 3rd image
+SAVE_EVERY_N = 100  # Save every 3rd image
 
+GRAYSCALE = True
 
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -41,10 +43,16 @@ if __name__ == "__main__":
         print(f"Can't load PSF from {PSF_PATH}")
         cap.close()
         exit()
+
+    if GRAYSCALE:
+        psf = cv2.cvtColor(psf, cv2.COLOR_BGR2GRAY)
+        print(f'psf shape {psf.shape}')
+        psf = psf[np.newaxis, :, :, np.newaxis] #need to do this because some bs legacy code bs fuck
+    else:
+        psf = psf[np.newaxis, :, :, :] #need to do this because some bs legacy code bs fuck
     
     # Convert PSF to float and normalize
-    psf = psf = np.array(psf, dtype=np.float32)
-    psf = psf[np.newaxis, :, :, :] #need to do this because some bs legacy code bs fuck
+    psf = np.array(psf, dtype=np.float32)
 
     max_val = int(np.ceil(np.log2(psf.max())))
     ### subtract background to reduce noise
@@ -86,6 +94,11 @@ if __name__ == "__main__":
                 print("Failed to grab frame")
                 break
             frame = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+            if GRAYSCALE:
+                frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                
+
             # if bg is float vector, turn into int-valued vector
             frame = frame - bg
             frame = np.clip(frame, a_min=0, a_max=frame.max())
@@ -94,22 +107,32 @@ if __name__ == "__main__":
 
 
             # Convert frame to float - keep raw values, don't normalize by 255
-            data = frame[np.newaxis, :, :, :] # frame.astype(np.float32)
-            print(f'data shape {data.shape}')
+            if GRAYSCALE:
+                data = frame[np.newaxis, :, :, np.newaxis] # frame.astype(np.float32)
+            else:
+                data = frame[np.newaxis, :, :, :] # frame.astype(np.float32)
+
+            # print(f'data shape {data.shape}')
             data_torch = torch.from_numpy(data).type(torch.float32).to(device)
             
-            print(f' PSF data properties: shape {psf.shape}, min {psf.min()}, max {psf.max()}, ')
-            print(f' blended data properties: shape {data_torch.shape}, min {data_torch.min()}, max {data_torch.max()}, ')
+            # print(f' PSF data properties: shape {psf.shape}, min {psf.min()}, max {psf.max()}, ')
+            # print(f' blended data properties: shape {data_torch.shape}, min {data_torch.min()}, max {data_torch.max()}, ')
+            start_time = time.perf_counter()
 
             # Run ADMM reconstruction
             with torch.no_grad():
                 recon.set_data(data_torch)
-                res = recon.apply(n_iter=5, plot=False)  # Adjust iterations as needed
+                res = recon.apply(n_iter=5, plot=False)  #!!! Adjust iterations HERE as needed
                 img_recon = res[0].cpu().numpy()
             
             # Normalize reconstructed image to 0-255 range for display
             img_recon_display = cv2.normalize(img_recon, None, 0, 255, cv2.NORM_MINMAX, dtype=cv2.CV_8U)
             
+            end_time = time.perf_counter()
+            elapsed_time = end_time - start_time
+            print(f"The step took: {elapsed_time:.4f} seconds")
+
+
             # Update matplotlib display
             ax1.clear()
             ax2.clear()
@@ -132,7 +155,7 @@ if __name__ == "__main__":
                 cv2.imwrite(str(recon_save_path), img_recon_bgr)
                 cv2.imwrite(str(raw_save_path), img)
                 saved_count += 1
-                print(f"Auto-saved reconstruction to: {raw_save_path} (#{saved_count})")
+                # print(f"Auto-saved reconstruction to: {raw_save_path} (#{saved_count})")
             
             # Check if window is closed
             if not plt.fignum_exists(fig.number):
