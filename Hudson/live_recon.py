@@ -12,9 +12,11 @@ import time
 
 #1) set this to be the path to your PSF, results will automatically save in that directory
 PSF_PATH = "/home/hudson/Documents/MQP/LenslessPiCam/data/20260305_experament_smaller_diffuser/psf.jpg"  # Update this path
-SAVE_EVERY_N = 100  # Save every 3rd image
+SAVE_EVERY_N = 1  # Save every 3rd image
 
 GRAYSCALE = True
+
+SAVE_DIR = "outdoor_2"
 
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -22,7 +24,7 @@ if __name__ == "__main__":
 
     # Create output directory in same location as PSF
     psf_dir = Path(PSF_PATH).parent
-    output_dir = psf_dir / "reconstructions"
+    output_dir = psf_dir / SAVE_DIR
     output_dir.mkdir(exist_ok=True)
     print(f"Reconstructed images will be saved to: {output_dir}")
     print(f"Automatically saving every {SAVE_EVERY_N} images")
