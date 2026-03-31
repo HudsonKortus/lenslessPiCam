@@ -43,7 +43,7 @@ psf = np.clip(psf, a_min=0, a_max=psf.max())
 bg = np.array(bg)
 psf /= np.linalg.norm(psf.ravel())
 bg /= max_val
-psf = torch.from_numpy(psf).type(torch.float32)#.to(device)
+psf = torch.from_numpy(psf).type(torch.float32).to(device)
 
 lensless = cv2.imread('Hudson/weiner_data/raw_0040.png')
 lensless = cv2.cvtColor(lensless, cv2.COLOR_BGR2GRAY)
@@ -53,7 +53,7 @@ lensless = np.clip(lensless, a_min=0, a_max=lensless.max())
 lensless = lensless.astype(np.float32)
 lensless /= lensless.max()
 lensless = lensless[np.newaxis, :, :, np.newaxis]
-lensless = torch.from_numpy(lensless).type(torch.float32)#.to(device)
+lensless = torch.from_numpy(lensless).type(torch.float32).to(device)
 
 
 print(f'psf shape {psf.shape}')
@@ -71,7 +71,7 @@ total_t0 = time.perf_counter()
 
 for i, K in enumerate(K_vals):
     iter_t0 = time.perf_counter()
-    wiener_out = wiener_filter(psf, lensless, K)
+    wiener_out = wiener_filter(psf, lensless, K).cpu
     iter_dt = time.perf_counter() - iter_t0
 
     # clamp + convert for plotting/saving
