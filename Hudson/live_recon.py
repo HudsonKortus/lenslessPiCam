@@ -11,12 +11,14 @@ from datetime import datetime
 import time
 
 #1) set this to be the path to your PSF, results will automatically save in that directory
-PSF_PATH = "/home/hudson/Documents/MQP/LenslessPiCam/data/20260305_experament_smaller_diffuser/psf.jpg"  # Update this path
+PSF_PATH = "./data/drone_psf/psf.jpg"  # Update this path
 SAVE_EVERY_N = 1  # Save every 3rd image
 
 GRAYSCALE = True
 
-SAVE_DIR = "outdoor_2"
+SAVE_DIR = "lab_5iter"
+N_ITER=5
+
 
 if __name__ == "__main__":
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -64,6 +66,7 @@ if __name__ == "__main__":
         bg_i = np.mean(psf[:, bg_pix[0] : bg_pix[1], bg_pix[0] : bg_pix[1], i])
         psf[:, :, :, i] -= bg_i
         bg.append(bg_i)
+        
     psf = np.clip(psf, a_min=0, a_max=psf.max())
     bg = np.array(bg)
     psf /= np.linalg.norm(psf.ravel())
@@ -124,7 +127,7 @@ if __name__ == "__main__":
             # Run ADMM reconstruction
             with torch.no_grad():
                 recon.set_data(data_torch)
-                res = recon.apply(n_iter=5, plot=False)  #!!! Adjust iterations HERE as needed
+                res = recon.apply(n_iter=N_ITER, plot=False)  #!!! Adjust iterations HERE as needed
                 img_recon = res[0].cpu().numpy()
             
             # Normalize reconstructed image to 0-255 range for display
